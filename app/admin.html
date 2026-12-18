@@ -292,6 +292,40 @@ input,select,textarea{background:#fff;color:var(--cs-fg);color-scheme:light}
 
 #awChart{height:230px}
 
+
+/* Heute zu tun / Nächste Reinigungen */
+.todo .cnt{font-family:var(--cs-head-font);font-size:24px;font-weight:400;color:var(--cs-brand-text);min-width:34px;text-align:right}
+.todo li{cursor:pointer}
+.todo .date{width:46px;flex:0 0 auto;text-align:center;border:1px solid var(--cs-line);border-radius:10px;padding:4px 0;line-height:1.1}
+.todo .date b{display:block;font-size:17px;font-weight:600;color:var(--cs-brand-text)}
+.todo .date small{font-size:11px;color:var(--cs-fg-2);text-transform:uppercase;letter-spacing:.06em}
+.todo .empty{color:var(--cs-fg-2);font-size:14px;padding:14px 10px;cursor:default}
+.todo .empty:hover{background:transparent}
+/* Dialog */
+.dlg{position:fixed;inset:0;background:var(--cs-scrim);z-index:60;display:none;align-items:center;justify-content:center;padding:20px}
+.dlg.open{display:flex}
+.dlg-card{background:var(--cs-surface);border-radius:16px;width:min(640px,100%);max-height:calc(100vh - 40px);display:flex;flex-direction:column;box-shadow:var(--cs-shadow);animation:dlgIn .2s ease-out}
+.dlg-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 22px;background:var(--cs-head);border-bottom:1px solid var(--cs-line);border-radius:16px 16px 0 0}
+.dlg-h h2{font-size:19px;font-weight:600;margin-top:3px}
+.dlg-b{padding:18px 22px 6px;overflow:auto}
+.dlg-f{display:flex;gap:10px;justify-content:flex-end;align-items:center;padding:14px 22px;border-top:1px solid var(--cs-line);flex-wrap:wrap}
+.dlg-f .tot{margin-right:auto;font-size:14px;color:var(--cs-fg-2)}
+.dlg-f .tot b{font-size:19px;color:var(--cs-fg);font-weight:600}
+.hint{background:var(--cs-head);border-radius:10px;padding:10px 14px;font-size:13.5px;margin-bottom:16px;line-height:1.5}
+.chg-note{background:var(--cs-warn-bg);border-radius:10px;padding:10px 14px;font-size:13.5px;margin:2px 0 14px}
+.dsec{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--cs-fg-2);font-weight:600;margin:6px 0 10px}
+.field .was{font-size:12.5px;color:var(--cs-warn)}
+.field.changed input,.field.changed select,.field.changed textarea{border-color:#e0b25c}
+.chk{display:flex;gap:10px;align-items:center;font-size:14.5px;margin:2px 0 14px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:#1b8384}
+.chkrow{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:14px}
+.chkrow .chk{margin:0}
+.f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.xrow{display:grid;grid-template-columns:minmax(0,1fr) 120px 44px;gap:8px;margin-bottom:8px}
+.xrow input{min-height:42px;border:1px solid var(--cs-line-strong);border-radius:8px;padding:8px 10px;font-size:15px;width:100%}
+@keyframes dlgIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+@media (max-width:640px){.dlg{padding:0;align-items:flex-end}.dlg-card{border-radius:16px 16px 0 0;max-height:94vh}.f3{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){.dlg-card{animation:none}}
 </style></head><body>
 <!-- Icon-Sprite (eine Linien-Familie, 1.8 px, runde Enden) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -345,21 +379,25 @@ input,select,textarea{background:#fff;color:var(--cs-fg);color-scheme:light}
         </div>
       </div>
       <div class="content">
-        <div class="dash dash-1">
+        <div class="dash">
           <div>
             <div class="kpis kpis-4" id="kpis"></div>
             <div class="card spark"><div class="card-h" style="padding:0 0 8px"><h2>Anfragen der letzten 8 Wochen</h2><span class="muted" style="font-size:12.5px">automatisch vs. mit Freigabe</span></div><svg id="spark" viewBox="0 0 400 110" preserveAspectRatio="none"></svg></div>
+          </div>
+          <div>
+            <div class="card"><div class="card-h"><h2>Heute zu tun</h2><span class="muted" style="font-size:12.5px" id="todoSum"></span></div><ul class="todo" id="todoList"></ul></div>
+            <div class="card" style="margin-top:12px"><div class="card-h"><h2>Nächste Reinigungen</h2><span class="muted" style="font-size:12.5px">mit Schlüssel-Erinnerung</span></div><ul class="todo" id="nextList"></ul></div>
           </div>
         </div>
         <div class="card" style="margin-top:20px">
           <div class="card-h"><h2>So läuft es automatisch</h2><span class="badge b-ok">Aktiv</span></div>
           <div style="padding:0 18px 18px">
             <div class="pipe">
-              <div class="step"><span class="n">1</span><b>Anfrage trifft ein</b><small>Webformular clean-service.ch (Webhook) oder Mail an spezialreinigung@</small></div>
-              <div class="step"><span class="n">2</span><b>Felder auslesen</b><small>Kunde, Objekt, m², Verschmutzung, Zusätze, Kanton via PLZ</small></div>
-              <div class="step"><span class="n">3</span><b>Preis berechnen</b><small>Preistabelle wie im Kalkulator, inkl. Zuschlägen</small></div>
-              <div class="step"><span class="n">4</span><b>Offerte erzeugen</b><small>Begleitbrief, Vertrag, Auftragserteilung, AGB als PDF</small></div>
-              <div class="step"><span class="n">5</span><b>Senden oder freigeben</b><small>Standardfall: sofort an den Kunden. Sonderfall: wartet hier auf einen Klick</small></div>
+              <div class="step"><span class="n">1</span><b>Anfrage trifft ein</b><small>Formular auf clean-service.ch oder telefonisch erfasst</small></div>
+              <div class="step"><span class="n">2</span><b>Preis und PDF</b><small>Preistabelle wie im Kalkulator, Offerte in Sekunden</small></div>
+              <div class="step"><span class="n">3</span><b>Senden oder freigeben</b><small>Standardfall sofort. Sonderfall: Mail an spezialreinigung@ mit Link</small></div>
+              <div class="step"><span class="n">4</span><b>Auftrag online</b><small>Kunde unterschreibt, Team erhält Mail mit Link zum Bestätigen</small></div>
+              <div class="step"><span class="n">5</span><b>Bestätigen und erinnern</b><small>Ausführungsdatum festlegen, 2 Tage vorher Schlüssel-Erinnerung</small></div>
             </div>
           </div>
         </div>
@@ -627,6 +665,14 @@ input,select,textarea{background:#fff;color:var(--cs-fg);color-scheme:light}
     <div class="doc-bar"><b id="docTitle">Offerte</b><div style="display:flex;gap:8px"><button class="btn btn-p" id="docClose"><svg><use href="#i-x"/></svg>Schliessen</button></div></div>
     <div id="frameBox" style="flex:1;display:flex;justify-content:center;padding:20px 12px 40px"><iframe id="frame" title="Vorschau" style="width:min(980px,100%);height:calc(100vh - 120px);border:1px solid var(--cs-line);border-radius:12px;background:#fff"></iframe></div>
   </div>
+</div>
+
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle" aria-hidden="true">
+  <form class="dlg-card" id="dlgForm" novalidate>
+    <div class="dlg-h"><div><div class="eyebrow" id="dlgEyebrow"></div><h2 id="dlgTitle"></h2></div><button type="button" class="icon-btn" id="dlgClose" aria-label="Schliessen"><svg><use href="#i-x"/></svg></button></div>
+    <div class="dlg-b" id="dlgBody"></div>
+    <div class="dlg-f" id="dlgFoot"></div>
+  </form>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><div class="ic" id="toastIc"></div><span id="toastTx"></span></div>
